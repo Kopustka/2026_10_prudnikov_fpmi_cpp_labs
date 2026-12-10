@@ -1,6 +1,8 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
+#include <initializer_list>
 #include <iostream>
 #include <iterator>
 
@@ -40,7 +42,7 @@ private:
         }
 
         bool operator==(const ForwardListIterator& other) const {
-            // your code goes here
+            return position_ == other.position_;
         }
 
         bool operator!=(const ForwardListIterator& other) const {
@@ -56,6 +58,9 @@ private:
         }
 
     private:
+        // ForwardList needs the node pointer in SpliceAfter
+        friend class ForwardList;
+
         Node* position_;
     };
 
@@ -148,5 +153,12 @@ public:
                      ConstIterator /*last*/);
 
 private:
-    // your code goes here
+    // Detaches the nodes in the open range (first, last) from `other`
+    // and inserts them after `pos`; `count` is how many nodes were moved.
+    void MoveRangeAfter(Node* pos, Node* first, Node* last, size_t count, ForwardList& other);
+
+    // Dummy node before the first element: makes before_begin() possible
+    // and removes special cases for the head of the list.
+    Node head_{0};
+    size_t size_ = 0;
 };
